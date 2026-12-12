@@ -1,35 +1,21 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
-/** Satu pilihan dropdown. */
+
 export interface SelectOption {
-  value: string
-  label: string
-}
+  value: string;
+  label: string;
+};
 
 interface SelectProps {
-  value: string
-  options: readonly SelectOption[]
-  onChange: (value: string) => void
-  /** Id agar `<label htmlFor>` tetap mengasosiasikan label dengan kontrol. */
-  id?: string
-  /**
-   * Tandai dropdown sebagai "aktif" (mis. ada filter terpasang) supaya border
-   * menyala hijau seperti menu navbar yang aktif - bukan hanya saat difokus.
-   */
-  active?: boolean
-  className?: string
-}
+  value: string;
+  options: readonly SelectOption[];
+  onChange: (value: string) => void;
+  id?: string;
+  active?: boolean;
+  className?: string;
+};
 
-/**
- * Dropdown custom (bukan `<select>` bawaan) supaya:
- *  - panah memakai ikon Lucide yang **berputar** saat dibuka/ditutup;
- *  - daftar pilihan dianimasikan halus (bukan popup OS yang kaku);
- *  - tampilan bisa ditata penuh (border hijau saat aktif/fokus).
- *
- * Aksesibilitas: mengikuti pola ARIA combobox/listbox - `aria-expanded`,
- * `aria-activedescendant`, navigasi panah/Home/End/Enter/Escape, dan klik-luar.
- */
 export default function Select({
   value,
   options,
@@ -38,91 +24,88 @@ export default function Select({
   active = false,
   className = '',
 }: SelectProps) {
-  const [open, setOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const listRef = useRef<HTMLUListElement>(null)
-  const baseId = useId()
-  const listId = `${baseId}-list`
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const baseId = useId();
+  const listId = `${baseId}-list`;
 
-  const selected = options.find((o) => o.value === value) ?? options[0]
+  const selected = options.find((o) => o.value === value) ?? options[0];
 
-  // Sinkronkan sorotan dengan nilai terpilih tiap kali dibuka.
   useEffect(() => {
-    if (!open) return
-    const idx = options.findIndex((o) => o.value === value)
-    setActiveIndex(idx < 0 ? 0 : idx)
-  }, [open, value, options])
+    if (!open) return;
+    const idx = options.findIndex((o) => o.value === value);
+    setActiveIndex(idx < 0 ? 0 : idx);
+  }, [open, value, options]);
 
-  // Tutup saat klik di luar.
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
 
-  // Pastikan opsi tersorot terlihat saat navigasi keyboard.
   useEffect(() => {
-    if (!open) return
-    const el = listRef.current?.children[activeIndex] as HTMLElement | undefined
-    el?.scrollIntoView({ block: 'nearest' })
-  }, [open, activeIndex])
+    if (!open) return;
+    const el = listRef.current?.children[activeIndex] as HTMLElement | undefined;
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex]);
 
   const commit = (index: number) => {
-    const opt = options[index]
-    if (!opt) return
-    onChange(opt.value)
-    setOpen(false)
-    buttonRef.current?.focus()
-  }
+    const opt = options[index];
+    if (!opt) return;
+    onChange(opt.value);
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     switch (e.key) {
       case 'ArrowDown':
-        e.preventDefault()
-        if (!open) setOpen(true)
-        else setActiveIndex((i) => Math.min(i + 1, options.length - 1))
-        break
+        e.preventDefault();
+        if (!open) setOpen(true);
+        else setActiveIndex((i) => Math.min(i + 1, options.length - 1));
+        break;
       case 'ArrowUp':
-        e.preventDefault()
-        if (!open) setOpen(true)
-        else setActiveIndex((i) => Math.max(i - 1, 0))
-        break
+        e.preventDefault();
+        if (!open) setOpen(true);
+        else setActiveIndex((i) => Math.max(i - 1, 0));
+        break;
       case 'Home':
         if (open) {
-          e.preventDefault()
-          setActiveIndex(0)
-        }
-        break
+          e.preventDefault();
+          setActiveIndex(0);
+        };
+        break;
       case 'End':
         if (open) {
-          e.preventDefault()
-          setActiveIndex(options.length - 1)
-        }
-        break
+          e.preventDefault();
+          setActiveIndex(options.length - 1);
+        };
+        break;
       case 'Enter':
       case ' ':
-        e.preventDefault()
-        if (open) commit(activeIndex)
-        else setOpen(true)
-        break
+        e.preventDefault();
+        if (open) commit(activeIndex);
+        else setOpen(true);
+        break;
       case 'Escape':
         if (open) {
-          e.preventDefault()
-          setOpen(false)
-        }
-        break
+          e.preventDefault();
+          setOpen(false);
+        };
+        break;
       case 'Tab':
-        setOpen(false)
-        break
-    }
-  }
+        setOpen(false);
+        break;
+    };
+  };
 
-  const border = active ? 'border-primary ring-2 ring-primary/25' : 'border-border hover:border-primary/50'
+  const border = active ? 'border-primary ring-2 ring-primary/25' : 'border-border hover:border-primary/50';
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
@@ -148,7 +131,6 @@ export default function Select({
         />
       </button>
 
-      {/* Panel selalu ter-render agar buka & tutup sama-sama beranimasi. */}
       <ul
         ref={listRef}
         id={listId}
@@ -161,8 +143,8 @@ export default function Select({
         }`}
       >
         {options.map((opt, i) => {
-          const isSelected = opt.value === value
-          const isActive = i === activeIndex
+          const isSelected = opt.value === value;
+          const isActive = i === activeIndex;
           return (
             <li
               key={opt.value}
@@ -177,9 +159,9 @@ export default function Select({
             >
               {opt.label}
             </li>
-          )
+          );
         })}
       </ul>
     </div>
-  )
-}
+  );
+};

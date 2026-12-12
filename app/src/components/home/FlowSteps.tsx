@@ -1,12 +1,13 @@
-import { BookOpen, ClipboardList, Swords, type LucideIcon } from 'lucide-react'
+import { BookOpen, ClipboardList, Swords, type LucideIcon } from 'lucide-react';
+
 
 interface Step {
-  no: string
-  title: string
-  desc: string
-  icon: LucideIcon
-  accent: string
-}
+  no: string;
+  title: string;
+  desc: string;
+  icon: LucideIcon;
+  accent: string;
+};
 
 const STEPS: Step[] = [
   {
@@ -30,9 +31,8 @@ const STEPS: Step[] = [
     icon: Swords,
     accent: 'text-primary',
   },
-]
+];
 
-/** Alur utama CoderCombat: Belajar → Latihan → Duel. */
 export default function FlowSteps() {
   return (
     <section className="mt-16">
@@ -59,5 +59,5 @@ export default function FlowSteps() {
         ))}
       </ol>
     </section>
-  )
-}
+  );
+};

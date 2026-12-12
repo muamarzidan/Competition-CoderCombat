@@ -1,17 +1,13 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react';
+
 
 interface RichTextProps {
-  text: string
-  className?: string
-}
+  text: string;
+  className?: string;
+};
 
-/**
- * Render teks dengan `inline code` sebagai <code> bergaya monospace.
- * Tag HTML literal (mis. <p>, <div>) tampil sebagai teks - React meng-escape
- * otomatis, jadi tidak perlu dangerouslySetInnerHTML (bebas XSS).
- */
 export function RichText({ text, className }: RichTextProps): ReactNode {
-  const parts = text.split(/(`[^`]+`)/g)
+  const parts = text.split(/(`[^`]+`)/g);
 
   return (
     <span className={className}>
@@ -25,5 +21,5 @@ export function RichText({ text, className }: RichTextProps): ReactNode {
         ),
       )}
     </span>
-  )
-}
+  );
+};

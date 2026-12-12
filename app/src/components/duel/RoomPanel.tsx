@@ -1,30 +1,25 @@
-import { useState } from 'react'
-import { DoorOpen, LoaderPinwheel, Info } from 'lucide-react'
-import CopyButton from '../ui/CopyButton'
+import { useState } from 'react';
+import { DoorOpen, LoaderPinwheel, Info } from 'lucide-react';
+
+import CopyButton from '../ui/CopyButton';
+
 
 interface RoomPanelProps {
-  /** Called when the host confirms - the page emits `room:create`. */
-  onCreate: () => void
-  /** Called when a guest submits code + password - the page emits `room:join`. */
-  onJoin: (code: string, password: string) => void
-  /** Set while the create/join request is in flight. */
-  busy?: boolean
-}
+  onCreate: () => void;
+  onJoin: (code: string, password: string) => void;
+  busy?: boolean;
+};
 
-/**
- * Private-room entry: create a room (host) or enter a friend's code + password.
- * Presentational only - the page owns the socket.
- */
 export default function RoomPanel({ onCreate, onJoin, busy = false }: RoomPanelProps) {
-  const [tab, setTab] = useState<'create' | 'join'>('create')
-  const [code, setCode] = useState('')
-  const [password, setPassword] = useState('')
+  const [tab, setTab] = useState<'create' | 'join'>('create');
+  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
 
   function submitJoin(e: React.FormEvent) {
-    e.preventDefault()
-    if (code.trim().length === 0 || password.length === 0) return
-    onJoin(code.trim().toUpperCase(), password)
-  }
+    e.preventDefault();
+    if (code.trim().length === 0 || password.length === 0) return;
+    onJoin(code.trim().toUpperCase(), password);
+  };
 
   return (
     <div className="rounded-lg border border-border bg-bg-surface p-4 text-left">
@@ -34,8 +29,6 @@ export default function RoomPanel({ onCreate, onJoin, busy = false }: RoomPanelP
       <p className="mb-3 text-xs text-text-muted">
         Tantang teman/lawanmu untuk duel melalui kode room. Maksimal 2 pemain.
       </p>
-
-      {/* Tabs */}
       <div className="mb-4 flex rounded-md border border-border p-0.5 text-sm">
         <button
           type="button"
@@ -54,7 +47,6 @@ export default function RoomPanel({ onCreate, onJoin, busy = false }: RoomPanelP
           Gabung Room
         </button>
       </div>
-
       {tab === 'create' ? (
         <>
           <button
@@ -103,11 +95,10 @@ export default function RoomPanel({ onCreate, onJoin, busy = false }: RoomPanelP
         Duel di room privat tidak dihitung di papan peringkat.
       </p>
     </div>
-  )
-}
+  );
+};
 
-/** Host waiting view: show the code + password, each with its own copy icon. */
-export function RoomWaiting({ code, password, onCancel }: { code: string; password: string; onCancel: () => void }) {
+export function RoomWaiting({ code, password, onCancel }: { code: string; password: string; onCancel: () => void; }) {
   return (
     <>
       <LoaderPinwheel size={40} className="mx-auto mb-4 animate-spin text-primary" />
@@ -141,5 +132,5 @@ export function RoomWaiting({ code, password, onCancel }: { code: string; passwo
         </button>
       </div>
     </>
-  )
-}
+  );
+};

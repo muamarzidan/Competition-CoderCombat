@@ -1,10 +1,12 @@
-import { Link } from 'react-router-dom'
-import { Trophy, BookOpen, ClipboardList, Swords, ArrowRight } from 'lucide-react'
-import { useAuth } from '../hooks/useAuth'
-import AuthLink from '../components/auth/AuthLink'
-import Hero from '../components/home/Hero'
-import FlowSteps from '../components/home/FlowSteps'
-import DuelDemo from '../components/home/DuelDemo'
+import { Link } from 'react-router-dom';
+import { Trophy, BookOpen, ClipboardList, Swords, ArrowRight } from 'lucide-react';
+
+import { useAuth } from '../hooks/useAuth';
+import AuthLink from '../components/auth/AuthLink';
+import Hero from '../components/home/Hero';
+import FlowSteps from '../components/home/FlowSteps';
+import DuelDemo from '../components/home/DuelDemo';
+
 
 const FEATURES = [
   {
@@ -27,10 +29,10 @@ const FEATURES = [
     title: 'Papan Peringkat',
     desc: 'Kumpulkan kemenangan dan lihat namamu naik di antara para pemain lain.',
   },
-]
+];
 
 export default function Home() {
-  const { user } = useAuth()
+  const { user } = useAuth();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
@@ -38,7 +40,6 @@ export default function Home() {
       <FlowSteps />
       <DuelDemo />
 
-      {/* Keunggulan */}
       <section className="mt-16">
         <div className="mb-8 text-center">
           <h2 className="font-display mb-2 text-2xl tracking-wide sm:text-3xl">Kenapa CoderCombat?</h2>
@@ -56,7 +57,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA penutup */}
       <section className="mt-16 rounded-2xl border border-border bg-bg-surface px-6 py-10 text-center">
         <h2 className="font-display mb-2 text-2xl tracking-wide">
           Siap masuk arena?
@@ -83,5 +83,5 @@ export default function Home() {
         )}
       </section>
     </div>
-  )
-}
+  );
+};

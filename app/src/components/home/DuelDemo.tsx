@@ -1,22 +1,22 @@
-import { Swords, ArrowRight } from 'lucide-react'
+import { Swords, ArrowRight } from 'lucide-react';
+
 
 interface Fighter {
-  name: string
-  hp: number
-  tone: 'primary' | 'danger'
-}
+  name: string;
+  hp: number;
+  tone: 'primary' | 'danger';
+};
 
 const FIGHTERS: Fighter[] = [
   { name: 'Kamu', hp: 80, tone: 'primary' },
   { name: 'Lawan', hp: 40, tone: 'danger' },
-]
+];
 
 const TONE_BAR: Record<Fighter['tone'], string> = {
   primary: 'bg-primary',
   danger: 'bg-danger',
-}
+};
 
-/** Ilustrasi mekanik duel: salah/telat jawab → -20 HP; seri → total waktu tercepat menang. */
 export default function DuelDemo() {
   return (
     <section className="mt-16">
@@ -56,5 +56,5 @@ export default function DuelDemo() {
         </div>
       </div>
     </section>
-  )
-}
+  );
+};

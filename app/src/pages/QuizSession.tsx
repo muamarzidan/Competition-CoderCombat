@@ -1,120 +1,122 @@
-import { CheckCircle2, XCircle, ArrowLeft, RotateCcw, Trophy, Swords, LoaderPinwheel, BookOpen, ArrowRight, Timer, PlayingCards } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { contentApi } from '../lib/content'
-import { messageOf } from '../lib/http'
-import QuizCard from '../components/quiz/QuizCard'
-import { RichText } from '../components/ui/RichText'
-import type { ModuleData, GradeResponse } from '../../../shared/types'
+import { CheckCircle2, XCircle, ArrowLeft, RotateCcw, Trophy, Swords, LoaderPinwheel, BookOpen, ArrowRight, Timer, PlayingCards } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
-type Phase = 'loading' | 'onboarding' | 'playing' | 'submitting' | 'review' | 'error'
+import { contentApi } from '../lib/content';
+import { messageOf } from '../lib/http';
+import QuizCard from '../components/quiz/QuizCard';
+import { RichText } from '../components/ui/RichText';
+import type { ModuleData, GradeResponse } from '../../../shared/types';
+
+
+type Phase = 'loading' | 'onboarding' | 'playing' | 'submitting' | 'review' | 'error';
 
 function getMessage(percentage: number) {
-  if (percentage === 100) return { title: 'Sempurna!', subtitle: 'Kamu menguasai seluruh materi modul ini.' }
-  if (percentage >= 80) return { title: 'Hebat!', subtitle: 'Hampir sempurna. Sedikit polesan lagi.' }
-  if (percentage >= 60) return { title: 'Bagus!', subtitle: 'Pemahamanmu cukup baik. Ulangi yang kurang.' }
-  if (percentage >= 40) return { title: 'Coba Lagi', subtitle: 'Beberapa konsep perlu dipelajari lebih lanjut.' }
-  return { title: 'Ayo Ulangi', subtitle: 'Baca ulang materi modul, lalu coba kuis lagi.' }
-}
+  if (percentage === 100) return { title: 'Sempurna!', subtitle: 'Kamu menguasai seluruh materi modul ini.' };
+  if (percentage >= 80) return { title: 'Hebat!', subtitle: 'Hampir sempurna. Sedikit polesan lagi.' };
+  if (percentage >= 60) return { title: 'Bagus!', subtitle: 'Pemahamanmu cukup baik. Ulangi yang kurang.' };
+  if (percentage >= 40) return { title: 'Coba Lagi', subtitle: 'Beberapa konsep perlu dipelajari lebih lanjut.' };
+  return { title: 'Ayo Ulangi', subtitle: 'Baca ulang materi modul, lalu coba kuis lagi.' };
+};
 
 export default function QuizSession() {
-  const { modulId } = useParams<{ modulId: string }>()
-  const [phase, setPhase] = useState<Phase>('loading')
-  const [mod, setMod] = useState<ModuleData | null>(null)
-  const [answers, setAnswers] = useState<number[]>([])
-  const [currentIdx, setCurrentIdx] = useState(0)
-  const [grade, setGrade] = useState<GradeResponse | null>(null)
-  const [errorMsg, setErrorMsg] = useState('')
+  const { modulId } = useParams<{ modulId: string; }>();
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [mod, setMod] = useState<ModuleData | null>(null);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [grade, setGrade] = useState<GradeResponse | null>(null);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     if (!modulId) {
-      setErrorMsg('Modul tidak ditemukan.')
-      setPhase('error')
-      return
-    }
-    setPhase('loading')
+      setErrorMsg('Modul tidak ditemukan.');
+      setPhase('error');
+      return;
+    };
+    setPhase('loading');
     contentApi
       .getModule(modulId)
       .then((m) => {
         if (!m) {
-          setErrorMsg('Modul tidak ditemukan.')
-          setPhase('error')
-          return
-        }
-        setMod(m)
-        setAnswers(new Array(m.questions.length).fill(-1))
-        setCurrentIdx(0)
-        setPhase('onboarding')
+          setErrorMsg('Modul tidak ditemukan.');
+          setPhase('error');
+          return;
+        };
+        setMod(m);
+        setAnswers(new Array(m.questions.length).fill(-1));
+        setCurrentIdx(0);
+        setPhase('onboarding');
       })
       .catch((err) => {
-        setErrorMsg(messageOf(err))
-        setPhase('error')
-      })
-  }, [modulId])
+        setErrorMsg(messageOf(err));
+        setPhase('error');
+      });
+  }, [modulId]);
 
-  const answeredCount = useMemo(() => answers.filter(a => a >= 0).length, [answers])
-  const allAnswered = answeredCount === (mod?.questions.length ?? 0)
-  const currentQ = mod?.questions[currentIdx]
-  const selected = currentQ ? answers[currentIdx] : undefined
+  const answeredCount = useMemo(() => answers.filter(a => a >= 0).length, [answers]);
+  const allAnswered = answeredCount === (mod?.questions.length ?? 0);
+  const currentQ = mod?.questions[currentIdx];
+  const selected = currentQ ? answers[currentIdx] : undefined;
 
   function startQuiz() {
-    setCurrentIdx(0)
-    setPhase('playing')
-  }
+    setCurrentIdx(0);
+    setPhase('playing');
+  };
 
   function selectOption(idx: number) {
-    if (phase !== 'playing') return
+    if (phase !== 'playing') return;
     setAnswers((prev) => {
-      const next = [...prev]
-      next[currentIdx] = idx
-      return next
-    })
-  }
+      const next = [...prev];
+      next[currentIdx] = idx;
+      return next;
+    });
+  };
 
   function nextQuestion() {
-    if (!mod) return
+    if (!mod) return;
     if (currentIdx + 1 < mod.questions.length) {
-      setCurrentIdx(currentIdx + 1)
+      setCurrentIdx(currentIdx + 1);
     } else {
-      submitQuiz()
-    }
-  }
+      submitQuiz();
+    };
+  };
 
   function previousQuestion() {
-    if (currentIdx > 0) setCurrentIdx(currentIdx - 1)
-  }
+    if (currentIdx > 0) setCurrentIdx(currentIdx - 1);
+  };
 
   function submitQuiz() {
-    if (!mod) return
-    setPhase('submitting')
+    if (!mod) return;
+    setPhase('submitting');
     contentApi
       .gradeQuiz(mod.id, answers.map((a) => (a < 0 ? 0 : a)))
       .then((g) => {
-        setGrade(g)
-        setPhase('review')
+        setGrade(g);
+        setPhase('review');
       })
       .catch((err) => {
-        setErrorMsg(messageOf(err))
-        setPhase('error')
-      })
-  }
+        setErrorMsg(messageOf(err));
+        setPhase('error');
+      });
+  };
 
   function restart() {
-    if (!mod) return
-    setAnswers(new Array(mod.questions.length).fill(-1))
-    setCurrentIdx(0)
-    setGrade(null)
-    setPhase('onboarding')
-  }
+    if (!mod) return;
+    setAnswers(new Array(mod.questions.length).fill(-1));
+    setCurrentIdx(0);
+    setGrade(null);
+    setPhase('onboarding');
+  };
 
   if (phase === 'loading') {
     return (
       <div className="flex h-[60dvh] items-center justify-center">
         <LoaderPinwheel size={28} className="animate-spin text-text-muted" />
       </div>
-    )
-  }
+    );
+  };
 
   if (phase === 'error') {
     return (
@@ -124,12 +126,11 @@ export default function QuizSession() {
           <ArrowLeft size={16} strokeWidth={1.9} /> Kembali ke daftar kuis
         </Link>
       </div>
-    )
-  }
+    );
+  };
 
-  if (!mod) return null
+  if (!mod) return null;
 
-  // === ONBOARDING ===
   if (phase === 'onboarding') {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
@@ -164,15 +165,13 @@ export default function QuizSession() {
           </button>
         </div>
       </div>
-    )
-  }
+    );
+  };
 
-  // === PLAYING ===
   if (phase === 'playing' && currentQ) {
-    const isLast = currentIdx === mod.questions.length - 1
+    const isLast = currentIdx === mod.questions.length - 1;
     return (
       <div className="mx-auto max-w-3xl px-4 py-6">
-        {/* Progress bar */}
         <div className="mb-4">
           <div className="mb-1.5 flex justify-between text-xs text-text-muted">
             <span>Progress</span>
@@ -214,7 +213,6 @@ export default function QuizSession() {
           </button>
         </div>
 
-        {/* Force-submit safety net */}
         <button
           onClick={submitQuiz}
           disabled={!allAnswered}
@@ -225,24 +223,22 @@ export default function QuizSession() {
             : `Jawab semua soal dulu (${mod.questions.length - answeredCount} tersisa)`}
         </button>
       </div>
-    )
-  }
+    );
+  };
 
-  // === SUBMITTING ===
   if (phase === 'submitting') {
     return (
       <div className="flex h-[60dvh] flex-col items-center justify-center gap-3 text-text-muted">
         <LoaderPinwheel size={28} className="animate-spin" />
         <p className="text-sm">Menilai jawaban...</p>
       </div>
-    )
-  }
+    );
+  };
 
-  // === REVIEW ===
   if (phase === 'review' && grade) {
-    const { score } = grade
-    const msg = getMessage(score.percentage)
-    const passed = score.percentage >= 60
+    const { score } = grade;
+    const msg = getMessage(score.percentage);
+    const passed = score.percentage >= 60;
 
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
@@ -250,7 +246,6 @@ export default function QuizSession() {
           <ArrowLeft size={16} strokeWidth={1.9} /> Daftar kuis
         </Link>
 
-        {/* Score hero */}
         <div className="mb-6 rounded-lg border border-border bg-bg-surface p-6 text-center">
           <div
             className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full ${
@@ -268,7 +263,6 @@ export default function QuizSession() {
           <p className="mt-1 text-sm text-text-muted">Skor: {score.percentage}%</p>
         </div>
 
-        {/* Detail per soal */}
         <h2 className="font-display mb-3 text-lg">Ulasan Jawaban</h2>
         <div className="space-y-3">
           {grade.results.map((r) => (
@@ -290,11 +284,11 @@ export default function QuizSession() {
 
               <div className="mb-2 grid gap-1.5 text-sm">
                 {r.options.map((opt, i) => {
-                  const isCorrect = i === r.correctAnswer
-                  const isUserPick = i === r.userAnswer
-                  let cls = 'border-border bg-bg-raised text-text-muted'
-                  if (isCorrect) cls = 'border-primary bg-primary/10 text-primary'
-                  else if (isUserPick && !r.isCorrect) cls = 'border-danger bg-danger/10 text-danger'
+                  const isCorrect = i === r.correctAnswer;
+                  const isUserPick = i === r.userAnswer;
+                  let cls = 'border-border bg-bg-raised text-text-muted';
+                  if (isCorrect) cls = 'border-primary bg-primary/10 text-primary';
+                  else if (isUserPick && !r.isCorrect) cls = 'border-danger bg-danger/10 text-danger';
                   return (
                     <div key={i} className={`flex items-center justify-between rounded-md border px-3 py-2 ${cls}`}>
                       <span>
@@ -304,7 +298,7 @@ export default function QuizSession() {
                       {isCorrect && <CheckCircle2 size={14} className="text-primary" strokeWidth={2} />}
                       {isUserPick && !r.isCorrect && <XCircle size={14} className="text-danger" strokeWidth={2} />}
                     </div>
-                  )
+                  );
                 })}
               </div>
 
@@ -321,7 +315,6 @@ export default function QuizSession() {
           ))}
         </div>
 
-        {/* Actions */}
         <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <button
             onClick={restart}
@@ -337,13 +330,13 @@ export default function QuizSession() {
           </Link>
         </div>
       </div>
-    )
-  }
+    );
+  };
 
-  return null
-}
+  return null;
+};
 
-function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode; }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2 text-text-muted">
@@ -352,5 +345,5 @@ function Row({ icon, label, children }: { icon: React.ReactNode; label: string; 
       </div>
       <span className="text-text">{children}</span>
     </div>
-  )
-}
+  );
+};

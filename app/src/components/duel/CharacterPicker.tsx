@@ -1,22 +1,18 @@
-import type { CharacterId } from '../../../../shared/types'
-import { CHARACTERS, spriteUrl, SPRITE } from '../../lib/characters'
+import type { CharacterId } from '../../../../shared/types';
+import { CHARACTERS, spriteUrl, SPRITE } from '../../lib/characters';
+
 
 interface CharacterPickerProps {
-  value: CharacterId
-  onChange: (id: CharacterId) => void
-  /** Hide the heading/labels for compact embed. */
-  compact?: boolean
-}
+  value: CharacterId;
+  onChange: (id: CharacterId) => void;
+  compact?: boolean;
+};
 
-/**
- * Pick a duel character. Each option previews the sprite sheet's idle frame
- * (row 0, col 0) so the player sees who they're choosing.
- */
 export default function CharacterPicker({ value, onChange, compact = false }: CharacterPickerProps) {
   return (
     <div role="radiogroup" aria-label="Pilih karakter" className="grid grid-cols-2 gap-3">
       {CHARACTERS.map((c) => {
-        const selected = c.id === value
+        const selected = c.id === value;
         return (
           <button
             key={c.id}
@@ -28,7 +24,6 @@ export default function CharacterPicker({ value, onChange, compact = false }: Ch
               selected ? 'border-primary bg-primary/10' : 'border-border bg-bg-raised hover:border-primary/50'
             }`}
           >
-            {/* Idle frame preview (row 0, col 0), cell scaled to the box size. */}
             <div
               aria-hidden
               className="h-16 w-16"
@@ -43,8 +38,8 @@ export default function CharacterPicker({ value, onChange, compact = false }: Ch
             <span className="text-sm font-medium">{c.name}</span>
             {!compact && <span className="text-center text-[11px] text-text-muted">{c.blurb}</span>}
           </button>
-        )
+        );
       })}
     </div>
-  )
-}
+  );
+};

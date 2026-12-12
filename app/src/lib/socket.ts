@@ -1,20 +1,14 @@
-import { io, type Socket } from 'socket.io-client'
-import { SERVER_URL } from './http'
+import { io, type Socket } from 'socket.io-client';
 
-/**
- * Single shared socket for the whole app.
- *
- * Why a module singleton: the socket must survive client-side navigation
- * (Antrean → Duel → Hasil). A per-page socket would disconnect on unmount,
- * which the server now treats as a real disconnect (grace-period pause).
- */
-let socket: Socket | null = null
-let token: string | null = null
+import { SERVER_URL } from './http';
 
-/** Get (or lazily create) the shared socket, keeping its auth token in sync. */
+
+let socket: Socket | null = null;
+let token: string | null = null;
+
 export function getSocket(nextToken: string | null): Socket {
   if (!socket) {
-    token = nextToken
+    token = nextToken;
     socket = io(SERVER_URL, {
       transports: ['websocket'],
       autoConnect: true,
@@ -22,20 +16,19 @@ export function getSocket(nextToken: string | null): Socket {
       reconnection: true,
       reconnectionAttempts: 10,
       reconnectionDelay: 500,
-    })
-    return socket
-  }
+    });
+    return socket;
+  };
 
   if (nextToken !== token) {
-    token = nextToken
-    socket.auth = nextToken ? { token: nextToken } : {}
+    token = nextToken;
+    socket.auth = nextToken ? { token: nextToken } : {};
     if (nextToken) {
-      if (!socket.connected) socket.connect()
+      if (!socket.connected) socket.connect();
     } else {
-      // Logged out - no reason to keep the channel open.
-      socket.disconnect()
-    }
-  }
+      socket.disconnect();
+    };
+  };
 
-  return socket
-}
+  return socket;
+};

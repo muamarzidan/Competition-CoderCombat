@@ -1,39 +1,41 @@
-import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Trophy, BookOpen, LogIn, ClipboardList, Swords } from 'lucide-react'
-import { useAuth } from '../../hooks/useAuth'
-import UserMenu from './UserMenu'
-import AuthLink from '../auth/AuthLink'
-import ConfirmModal from '../ui/ConfirmModal'
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Trophy, BookOpen, LogIn, ClipboardList, Swords } from 'lucide-react';
+
+import { useAuth } from '../../hooks/useAuth';
+import UserMenu from './UserMenu';
+import AuthLink from '../auth/AuthLink';
+import ConfirmModal from '../ui/ConfirmModal';
+
 
 interface NavItem {
-  to: string
-  label: string
-  Icon: typeof BookOpen
-}
+  to: string;
+  label: string;
+  Icon: typeof BookOpen;
+};
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/modul', label: 'Modul', Icon: BookOpen },
   { to: '/quiz', label: 'Kuis', Icon: ClipboardList },
   { to: '/antrean', label: 'Duel', Icon: Swords },
   { to: '/peringkat', label: 'Peringkat', Icon: Trophy },
-]
+];
 
 export default function Navbar() {
-  const { user, signOut } = useAuth()
-  const { pathname } = useLocation()
-  const [showLogout, setShowLogout] = useState(false)
-  const [loggingOut, setLoggingOut] = useState(false)
+  const { user, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const [showLogout, setShowLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
-    setLoggingOut(true)
-    await signOut()
-    setShowLogout(false)
-    setLoggingOut(false)
-  }
+    setLoggingOut(true);
+    await signOut();
+    setShowLogout(false);
+    setLoggingOut(false);
+  };
 
   function navLink({ to, label, Icon }: NavItem) {
-    const active = pathname === to || pathname.startsWith(to + '/')
+    const active = pathname === to || pathname.startsWith(to + '/');
     return (
       <Link
         key={to}
@@ -46,13 +48,12 @@ export default function Navbar() {
         <Icon size={18} strokeWidth={1.9} />
         <span className="hidden sm:inline">{label}</span>
       </Link>
-    )
-  }
+    );
+  };
 
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-bg-surface/95 backdrop-blur">
-        {/* 3 zona: brand (kiri) · menu (tengah) · akun (kanan) */}
         <nav className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4">
           <Link to="/" className="font-display shrink-0 justify-self-start text-lg tracking-wide text-accent">
             <span className="sm:hidden">
@@ -93,5 +94,5 @@ export default function Navbar() {
         loading={loggingOut}
       />
     </>
-  )
-}
+  );
+};

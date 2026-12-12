@@ -26,10 +26,9 @@ body {
   min-height: 100dvh;
 }
 
-/* Sembunyikan scrollbar tingkat halaman (UI tetap bisa di-scroll). */
 html {
-  scrollbar-width: none;        /* Firefox */
-  -ms-overflow-style: none;     /* Edge/IE lama */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 html::-webkit-scrollbar {
   width: 0;
@@ -44,13 +43,11 @@ html::-webkit-scrollbar {
   font-variant-numeric: tabular-nums;
 }
 
-/* fokus keyboard jelas (NFR-13) */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Autofill browser menimpa background jadi putih di tema gelap - paksa tetap gelap. */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -61,7 +58,6 @@ input:-webkit-autofill:active {
   transition: background-color 5000s ease-in-out 0s;
 }
 
-/* hormati prefers-reduced-motion (NFR-11) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -71,7 +67,6 @@ input:-webkit-autofill:active {
   }
 }
 
-/* Inline code - dipakai RichText (soal/opsi quiz, hasil duel) */
 .inline-code {
   background: var(--bg-raised);
   color: var(--accent);
@@ -82,12 +77,6 @@ input:-webkit-autofill:active {
   word-break: break-word;
 }
 
-/*
- * Anti-copy untuk teks soal/opsi (Kuis & Duel). Menghalangi seleksi dan
- * menu klik-kanan sehingga soal tidak bisa cepat ditempel ke AI/mesin cari.
- * Ini BUKAN keamanan sejati - teks tetap ada di DOM/network; hanya penghalang
- * untuk pengguna awam. Tidak dipakai di halaman ulasan/pembahasan.
- */
 .no-copy {
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -95,7 +84,6 @@ input:-webkit-autofill:active {
   -webkit-touch-callout: none;
 }
 
-/* Beranda: latar grid pixel bertema arena (berdenyut halus) */
 .pixel-grid {
   background-image:
     linear-gradient(to right, rgba(224, 169, 63, 0.18) 1px, transparent 1px),
@@ -109,19 +97,16 @@ input:-webkit-autofill:active {
   to { background-position: 28px 28px; }
 }
 
-/* Beranda: bar HP pada ilustrasi duel */
 .hp-bar {
   transition: width 0.6s ease-out;
 }
 
-/* Duel: karakter terpukul mundur sebentar saat kena serangan */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
 
-/* Markdown renderer */
 .prose-content {
   color: var(--text);
   line-height: 1.65;

@@ -1,16 +1,17 @@
-import { X } from 'lucide-react'
+import { X } from 'lucide-react';
+
 
 interface ConfirmModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onConfirm: () => void
-  title: string
-  message: string
-  confirmText?: string
-  cancelText?: string
-  variant?: 'danger' | 'primary'
-  loading?: boolean
-}
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  variant?: 'danger' | 'primary';
+  loading?: boolean;
+};
 
 export default function ConfirmModal({
   isOpen,
@@ -23,10 +24,10 @@ export default function ConfirmModal({
   variant = 'danger',
   loading = false,
 }: ConfirmModalProps) {
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
-  const confirmBg = variant === 'danger' ? 'bg-danger hover:bg-hp-low' : 'bg-primary hover:bg-primary-hover'
-  const confirmTextColor = 'text-on-primary'
+  const confirmBg = variant === 'danger' ? 'bg-danger hover:bg-hp-low' : 'bg-primary hover:bg-primary-hover';
+  const confirmTextColor = 'text-on-primary';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
@@ -65,5 +66,5 @@ export default function ConfirmModal({
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

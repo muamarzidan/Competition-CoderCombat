@@ -1,16 +1,17 @@
-import { RichText } from '../ui/RichText'
-import NoCopy from '../ui/NoCopy'
+import { RichText } from '../ui/RichText';
+import NoCopy from '../ui/NoCopy';
+
 
 interface QuizCardProps {
-  questionIndex: number
-  totalQuestions: number
-  questionText: string
-  options: string[]
-  selectedIndex?: number
-  onSelect: (index: number) => void
-  showSubmit?: boolean
-  onSubmit?: () => void
-}
+  questionIndex: number;
+  totalQuestions: number;
+  questionText: string;
+  options: string[];
+  selectedIndex?: number;
+  onSelect: (index: number) => void;
+  showSubmit?: boolean;
+  onSubmit?: () => void;
+};
 
 export default function QuizCard({
   questionIndex,
@@ -38,7 +39,7 @@ export default function QuizCard({
 
       <NoCopy className="grid gap-2.5">
         {options.map((opt, idx) => {
-          const selected = selectedIndex === idx
+          const selected = selectedIndex === idx;
           return (
             <button
               key={idx}
@@ -58,7 +59,7 @@ export default function QuizCard({
               </span>
               <RichText text={opt} />
             </button>
-          )
+          );
         })}
       </NoCopy>
 
@@ -72,5 +73,5 @@ export default function QuizCard({
         </button>
       )}
     </div>
-  )
-}
+  );
+};

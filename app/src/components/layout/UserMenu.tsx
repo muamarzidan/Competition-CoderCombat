@@ -1,39 +1,37 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { User, LogOut, ChevronDown, Settings } from 'lucide-react'
-import { useAuth } from '../../hooks/useAuth'
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { User, LogOut, ChevronDown, Settings } from 'lucide-react';
+
+import { useAuth } from '../../hooks/useAuth';
+
 
 interface UserMenuProps {
-  /** Dipanggil saat user memilih "Keluar" (biasanya buka modal konfirmasi). */
-  onLogout: () => void
-}
+  onLogout: () => void;
+};
 
-/**
- * Menu pengguna di navbar: klik nama → dropdown berisi tombol Keluar.
- * Menutup otomatis saat klik di luar atau tekan Escape.
- */
 export default function UserMenu({ onLogout }: UserMenuProps) {
-  const { profile } = useAuth()
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+  const { profile } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
     function handlePointer(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
     function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', handlePointer)
-    document.addEventListener('keydown', handleKey)
-    return () => {
-      document.removeEventListener('mousedown', handlePointer)
-      document.removeEventListener('keydown', handleKey)
-    }
-  }, [open])
+      if (e.key === 'Escape') setOpen(false);
+    };
 
-  const username = profile?.username ?? 'ninja'
+    document.addEventListener('mousedown', handlePointer);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handlePointer);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
+
+  const username = profile?.username ?? 'ninja';
 
   return (
     <div ref={ref} className="relative">
@@ -77,8 +75,8 @@ export default function UserMenu({ onLogout }: UserMenuProps) {
             type="button"
             role="menuitem"
             onClick={() => {
-              setOpen(false)
-              onLogout()
+              setOpen(false);
+              onLogout();
             }}
             className="flex w-full items-center gap-2 border-t border-border px-3 py-2.5 text-sm text-text-muted transition-colors hover:bg-danger/10 hover:text-danger"
           >
@@ -88,5 +86,5 @@ export default function UserMenu({ onLogout }: UserMenuProps) {
         </div>
       )}
     </div>
-  )
-}
+  );
+};

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   User,
@@ -11,23 +11,25 @@ import {
   CircleAlert,
   ShieldCheck,
   Swords,
-} from 'lucide-react'
-import { useAuth } from '../hooks/useAuth'
-import { SERVER_URL, requestJson } from '../lib/http'
-import CharacterPicker from '../components/duel/CharacterPicker'
-import type { CharacterId } from '../../../shared/types'
-import { DEFAULT_CHARACTER_ID } from '../../../shared/constants'
+} from 'lucide-react';
 
-const USERNAME_RE = /^[a-z0-9_]{3,20}$/
-const MIN_PASSWORD = 8
+import { useAuth } from '../hooks/useAuth';
+import { SERVER_URL, requestJson } from '../lib/http';
+import CharacterPicker from '../components/duel/CharacterPicker';
+import type { CharacterId } from '../../../shared/types';
+import { DEFAULT_CHARACTER_ID } from '../../../shared/constants';
+
+
+const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+const MIN_PASSWORD = 8;
 
 interface UsernameCheck {
-  available: boolean
-  suggestions: string[]
-}
+  available: boolean;
+  suggestions: string[];
+};
 
 export default function Profil() {
-  const { profile } = useAuth()
+  const { profile } = useAuth();
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
@@ -54,41 +56,36 @@ export default function Profil() {
         <PasswordForm />
       </div>
     </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Ganti karakter duel
-// ---------------------------------------------------------------------------
+  );
+};
 
 function CharacterForm() {
-  const { profile, changeCharacter } = useAuth()
-  const current = profile?.character ?? DEFAULT_CHARACTER_ID
-  const [value, setValue] = useState<CharacterId>(current)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
-  const [done, setDone] = useState(false)
+  const { profile, changeCharacter } = useAuth();
+  const current = profile?.character ?? DEFAULT_CHARACTER_ID;
+  const [value, setValue] = useState<CharacterId>(current);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
 
-  // Keep in sync if the profile loads/changes after mount.
   useEffect(() => {
-    setValue(current)
-  }, [current])
+    setValue(current);
+  }, [current]);
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setError('')
-    setDone(false)
-    setSaving(true)
-    const result = await changeCharacter(value)
-    setSaving(false)
+    e.preventDefault();
+    setError('');
+    setDone(false);
+    setSaving(true);
+    const result = await changeCharacter(value);
+    setSaving(false);
     if (result.error) {
-      setError(result.error)
-      return
-    }
-    setDone(true)
-  }
+      setError(result.error);
+      return;
+    };
+    setDone(true);
+  };
 
-  const unchanged = value === current
+  const unchanged = value === current;
 
   return (
     <form onSubmit={submit} className="rounded-lg border border-border bg-bg-surface p-5">
@@ -120,90 +117,85 @@ function CharacterForm() {
         {saving ? 'Menyimpan…' : 'Simpan Karakter'}
       </button>
     </form>
-  )
-}
+  );
+};
 
-// ---------------------------------------------------------------------------
-// Ganti username
-// ---------------------------------------------------------------------------
+function UsernameForm({ currentUsername }: { currentUsername: string; }) {
+  const { changeUsername } = useAuth();
+  const [value, setValue] = useState(currentUsername);
+  const [status, setStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState(false);
 
-function UsernameForm({ currentUsername }: { currentUsername: string }) {
-  const { changeUsername } = useAuth()
-  const [value, setValue] = useState(currentUsername)
-  const [status, setStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [done, setDone] = useState(false)
-
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const debounce = (fn: () => void, ms: number) => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(fn, ms)
-  }
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(fn, ms);
+  };
 
-  // Keep the field in sync if the profile loads/changes after mount.
   useEffect(() => {
-    setValue(currentUsername)
-  }, [currentUsername])
+    setValue(currentUsername);
+  }, [currentUsername]);
 
   useEffect(() => {
     return () => {
-      if (timer.current) clearTimeout(timer.current)
-    }
-  }, [])
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
 
   function onChange(next: string) {
-    const clean = next.toLowerCase()
-    setValue(clean)
-    setError('')
-    setDone(false)
+    const clean = next.toLowerCase();
+    setValue(clean);
+    setError('');
+    setDone(false);
     if (clean === currentUsername || !USERNAME_RE.test(clean)) {
-      setStatus('idle')
-      return
-    }
-    setStatus('checking')
+      setStatus('idle');
+      return;
+    };
+    setStatus('checking');
     debounce(async () => {
       try {
-        const url = `${SERVER_URL}/api/auth/check-username?username=${encodeURIComponent(clean)}`
-        const data = await requestJson<UsernameCheck>(url)
-        setStatus(data.available ? 'available' : 'taken')
+        const url = `${SERVER_URL}/api/auth/check-username?username=${encodeURIComponent(clean)}`;
+        const data = await requestJson<UsernameCheck>(url);
+        setStatus(data.available ? 'available' : 'taken');
       } catch {
-        setStatus('idle')
-      }
-    }, 400)
-  }
+        setStatus('idle');
+      };
+    }, 400);
+  };
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setError('')
-    setDone(false)
+    e.preventDefault();
+    setError('');
+    setDone(false);
 
     if (!USERNAME_RE.test(value)) {
-      setError('Username: 3–20 karakter, huruf a–z, angka, atau garis bawah saja.')
-      return
-    }
+      setError('Username: 3–20 karakter, huruf a–z, angka, atau garis bawah saja.');
+      return;
+    };
     if (value === currentUsername) {
-      setError('Username baru sama dengan yang sekarang.')
-      return
-    }
+      setError('Username baru sama dengan yang sekarang.');
+      return;
+    };
     if (status === 'taken') {
-      setError('Username sudah dipakai.')
-      return
-    }
+      setError('Username sudah dipakai.');
+      return;
+    };
 
-    setSaving(true)
-    const result = await changeUsername(value)
-    setSaving(false)
+    setSaving(true);
+    const result = await changeUsername(value);
+    setSaving(false);
 
     if (result.error) {
-      setError(result.error)
-      return
-    }
-    setStatus('idle')
-    setDone(true)
-  }
+      setError(result.error);
+      return;
+    };
+    setStatus('idle');
+    setDone(true);
+  };
 
-  const unchanged = value === currentUsername
+  const unchanged = value === currentUsername;
 
   return (
     <form onSubmit={submit} className="rounded-lg border border-border bg-bg-surface p-5">
@@ -252,60 +244,56 @@ function UsernameForm({ currentUsername }: { currentUsername: string }) {
         {saving ? 'Menyimpan…' : 'Simpan Username'}
       </button>
     </form>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Ganti password
-// ---------------------------------------------------------------------------
+  );
+};
 
 function PasswordForm() {
-  const { changePassword } = useAuth()
-  const [current, setCurrent] = useState('')
-  const [next, setNext] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [show, setShow] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [saving, setSaving] = useState(false)
-  const [done, setDone] = useState(false)
+  const { changePassword } = useAuth();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState(false);
 
   function reset() {
-    setCurrent('')
-    setNext('')
-    setConfirm('')
-  }
+    setCurrent('');
+    setNext('');
+    setConfirm('');
+  };
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setErrors({})
-    setDone(false)
+    e.preventDefault();
+    setErrors({});
+    setDone(false);
 
-    const errs: Record<string, string> = {}
-    if (!current) errs.currentPassword = 'Masukkan password lama.'
-    if (next.length < MIN_PASSWORD) errs.newPassword = `Minimal ${MIN_PASSWORD} karakter.`
-    if (confirm !== next) errs.confirm = 'Konfirmasi tidak cocok.'
-    if (next && current && next === current) errs.newPassword = 'Password baru harus berbeda dari yang lama.'
+    const errs: Record<string, string> = {};
+    if (!current) errs.currentPassword = 'Masukkan password lama.';
+    if (next.length < MIN_PASSWORD) errs.newPassword = `Minimal ${MIN_PASSWORD} karakter.`;
+    if (confirm !== next) errs.confirm = 'Konfirmasi tidak cocok.';
+    if (next && current && next === current) errs.newPassword = 'Password baru harus berbeda dari yang lama.';
 
     if (Object.keys(errs).length > 0) {
-      setErrors(errs)
-      return
-    }
+      setErrors(errs);
+      return;
+    };
 
-    setSaving(true)
-    const result = await changePassword(current, next)
-    setSaving(false)
+    setSaving(true);
+    const result = await changePassword(current, next);
+    setSaving(false);
 
     if (result.error) {
-      setErrors({ [result.field ?? 'general']: result.error })
-      return
-    }
-    reset()
-    setDone(true)
-  }
+      setErrors({ [result.field ?? 'general']: result.error });
+      return;
+    };
+    reset();
+    setDone(true);
+  };
 
   const inputClass = (field: string) =>
     `w-full rounded-md border bg-bg-raised px-3 py-2.5 pl-9 pr-9 text-text placeholder:text-text-muted focus:border-primary focus:outline-none ${errors[field] ? 'border-danger' : 'border-border'
-    }`
+    }`;
 
   return (
     <form onSubmit={submit} className="rounded-lg border border-border bg-bg-surface p-5">
@@ -323,8 +311,8 @@ function PasswordForm() {
           value={current}
           show={show}
           onChange={(v) => {
-            setCurrent(v)
-            if (errors.currentPassword) setErrors((p) => ({ ...p, currentPassword: '' }))
+            setCurrent(v);
+            if (errors.currentPassword) setErrors((p) => ({ ...p, currentPassword: '' }));
           }}
           onToggle={() => setShow((s) => !s)}
           className={inputClass('currentPassword')}
@@ -337,8 +325,8 @@ function PasswordForm() {
           value={next}
           show={show}
           onChange={(v) => {
-            setNext(v)
-            if (errors.newPassword) setErrors((p) => ({ ...p, newPassword: '' }))
+            setNext(v);
+            if (errors.newPassword) setErrors((p) => ({ ...p, newPassword: '' }));
           }}
           onToggle={() => setShow((s) => !s)}
           className={inputClass('newPassword')}
@@ -351,8 +339,8 @@ function PasswordForm() {
           value={confirm}
           show={show}
           onChange={(v) => {
-            setConfirm(v)
-            if (errors.confirm) setErrors((p) => ({ ...p, confirm: '' }))
+            setConfirm(v);
+            if (errors.confirm) setErrors((p) => ({ ...p, confirm: '' }));
           }}
           onToggle={() => setShow((s) => !s)}
           className={inputClass('confirm')}
@@ -378,8 +366,8 @@ function PasswordForm() {
         {saving ? 'Menyimpan…' : 'Simpan Password'}
       </button>
     </form>
-  )
-}
+  );
+};
 
 function Field({
   id,
@@ -392,15 +380,15 @@ function Field({
   error,
   autoComplete,
 }: {
-  id: string
-  label: string
-  value: string
-  show: boolean
-  onChange: (v: string) => void
-  onToggle: () => void
-  className: string
-  error?: string
-  autoComplete: string
+  id: string;
+  label: string;
+  value: string;
+  show: boolean;
+  onChange: (v: string) => void;
+  onToggle: () => void;
+  className: string;
+  error?: string;
+  autoComplete: string;
 }) {
   return (
     <div>
@@ -433,5 +421,5 @@ function Field({
         </p>
       )}
     </div>
-  )
-}
+  );
+};

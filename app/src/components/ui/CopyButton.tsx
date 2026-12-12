@@ -1,38 +1,30 @@
-import { useEffect, useRef, useState } from 'react'
-import { Copy, Check } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react';
+import { Copy, Check } from 'lucide-react';
+
 
 interface CopyButtonProps {
-  /** Text written to the clipboard. */
-  value: string
-  /** Accessible label, e.g. "Salin kode room". */
-  label: string
-  className?: string
-}
+  value: string;
+  label: string;
+  className?: string;
+};
 
-/**
- * Small icon-only copy button with a transient "copied" tick.
- * Clipboard access can be blocked (insecure origin / permission) - the value is
- * on screen anyway, so a failed copy is a silent no-op rather than an error.
- */
 export default function CopyButton({ value, label, className = '' }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Clear a pending reset timer if the button unmounts mid-feedback.
   useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current)
-  }, [])
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value)
-      setCopied(true)
-      if (timer.current) clearTimeout(timer.current)
-      timer.current = setTimeout(() => setCopied(false), 2000)
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard unavailable - nothing to recover from.
-    }
-  }
+    };
+  };
 
   return (
     <button
@@ -44,5 +36,5 @@ export default function CopyButton({ value, label, className = '' }: CopyButtonP
     >
       {copied ? <Check size={16} className="text-primary" /> : <Copy size={16} />}
     </button>
-  )
-}
+  );
+};

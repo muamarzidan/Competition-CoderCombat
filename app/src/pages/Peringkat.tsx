@@ -1,67 +1,67 @@
-import { useEffect, useState } from 'react'
-import { Trophy, Medal, LoaderPinwheel, CircleAlert, ListFilter } from 'lucide-react'
+import { useEffect, useState } from 'react';
+import { Trophy, Medal, LoaderPinwheel, CircleAlert, ListFilter } from 'lucide-react';
 
-import { useAuth } from '../hooks/useAuth'
-import { useModules } from '../hooks/useModules'
-import { supabase } from '../lib/supabase'
-import Select from '../components/ui/Select'
-import type { LeaderboardRow } from '../../../shared/types'
+import { useAuth } from '../hooks/useAuth';
+import { useModules } from '../hooks/useModules';
+import { supabase } from '../lib/supabase';
+import Select from '../components/ui/Select';
+import type { LeaderboardRow } from '../../../shared/types';
 
 
-const ALL_CATEGORIES = 'all'
+const ALL_CATEGORIES = 'all';
 
 function isLeader(row: unknown): row is LeaderboardRow {
-  if (typeof row !== 'object' || row === null) return false
-  const r = row as Record<string, unknown>
+  if (typeof row !== 'object' || row === null) return false;
+  const r = row as Record<string, unknown>;
   return (
     typeof r.username === 'string' &&
     typeof r.wins === 'number' &&
     typeof r.losses === 'number' &&
     typeof r.duels === 'number'
-  )
-}
+  );
+};
 
 function winRate(r: LeaderboardRow): number {
-  return r.duels > 0 ? Math.round((r.wins / r.duels) * 100) : 0
-}
+  return r.duels > 0 ? Math.round((r.wins / r.duels) * 100) : 0;
+};
 
 function PeringkatInner() {
-  const [rows, setRows] = useState<LeaderboardRow[]>([])
-  const [category, setCategory] = useState<string>(ALL_CATEGORIES)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const { user } = useAuth()
-  const { modules } = useModules()
+  const [rows, setRows] = useState<LeaderboardRow[]>([]);
+  const [category, setCategory] = useState<string>(ALL_CATEGORIES);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const { user } = useAuth();
+  const { modules } = useModules();
 
   useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setError('')
+    let cancelled = false;
+    setLoading(true);
+    setError('');
 
     async function load() {
       const { data, error: rpcError } = await supabase.rpc('get_leaderboard', {
         p_module_id: category === ALL_CATEGORIES ? null : category,
-      })
-      if (cancelled) return
+      });
+      if (cancelled) return;
       if (rpcError) {
-        setError('Gagal memuat papan peringkat. Coba lagi nanti.')
+        setError('Gagal memuat papan peringkat. Coba lagi nanti.');
       } else {
-        const list = Array.isArray(data) ? data.filter(isLeader) : []
-        setRows(list.filter((r) => r.duels > 0))
-      }
-      setLoading(false)
-    }
-    load()
+        const list = Array.isArray(data) ? data.filter(isLeader) : [];
+        setRows(list.filter((r) => r.duels > 0));
+      };
+      setLoading(false);
+    };
+    load();
 
     return () => {
-      cancelled = true
-    }
-  }, [user, category])
+      cancelled = true;
+    };
+  }, [user, category]);
 
   const activeLabel =
     category === ALL_CATEGORIES
       ? 'Keseluruhan'
-      : (modules.find((m) => m.id === category)?.title ?? category)
+      : (modules.find((m) => m.id === category)?.title ?? category);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -72,7 +72,6 @@ function PeringkatInner() {
       </p>
 
       <div className="rounded-lg border border-border bg-bg-surface">
-        {/* Header tabel: pemilih kategori (Keseluruhan / per modul). */}
         <div className="flex flex-col gap-2 rounded-t-lg border-b border-border bg-bg-raised px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
           <label
             htmlFor="kategori-peringkat"
@@ -145,9 +144,9 @@ function PeringkatInner() {
         )}
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default function Peringkat() {
-  return <PeringkatInner />
-}
+  return <PeringkatInner />;
+};

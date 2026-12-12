@@ -1,19 +1,21 @@
-import { createBrowserRouter } from 'react-router-dom'
-import RootLayout from './layouts/RootLayout'
-import RequireAuth from './components/auth/RequireAuth'
-import Home from './pages/Home'
-import Daftar from './pages/Daftar'
-import Masuk from './pages/Masuk'
-import Modul from './pages/Modul'
-import ModulDetail from './pages/ModulDetail'
-import QuizLanding from './pages/QuizLanding'
-import QuizSession from './pages/QuizSession'
-import Antrean from './pages/Antrean'
-import DuelLanding from './pages/DuelLanding'
-import Duel from './pages/Duel'
-import Hasil from './pages/Hasil'
-import Peringkat from './pages/Peringkat'
-import Profil from './pages/Profil'
+import { createBrowserRouter } from 'react-router-dom';
+
+import RootLayout from './layouts/RootLayout';
+import RequireAuth from './components/auth/RequireAuth';
+import Home from './pages/Home';
+import Daftar from './pages/Daftar';
+import Masuk from './pages/Masuk';
+import Modul from './pages/Modul';
+import ModulDetail from './pages/ModulDetail';
+import QuizLanding from './pages/QuizLanding';
+import QuizSession from './pages/QuizSession';
+import Antrean from './pages/Antrean';
+import DuelLanding from './pages/DuelLanding';
+import Duel from './pages/Duel';
+import Hasil from './pages/Hasil';
+import Peringkat from './pages/Peringkat';
+import Profil from './pages/Profil';
+
 
 export const router = createBrowserRouter([
   {
@@ -35,4 +37,4 @@ export const router = createBrowserRouter([
       { path: 'profil', element: <RequireAuth><Profil /></RequireAuth> },
     ],
   },
-])
+]);

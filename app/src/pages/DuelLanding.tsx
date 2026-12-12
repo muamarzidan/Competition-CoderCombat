@@ -1,16 +1,13 @@
-import { Link } from 'react-router-dom'
-import { Swords, LoaderPinwheel, Lock, CircleAlert } from 'lucide-react'
-import { useModules } from '../hooks/useModules'
-import { useAuth } from '../hooks/useAuth'
+import { Link } from 'react-router-dom';
+import { Swords, LoaderPinwheel, Lock, CircleAlert } from 'lucide-react';
 
-/**
- * Halaman pemilih modul untuk DUEL — PUBLIK (boleh dilihat tanpa login),
- * sejajar dengan `/quiz`. Proteksi ada di `/antrean/:modulId`: saat mulai
- * mencari lawan, RequireAuth mengarahkan ke login lalu kembali ke antrean.
- */
+import { useModules } from '../hooks/useModules';
+import { useAuth } from '../hooks/useAuth';
+
+
 export default function DuelLanding() {
-  const { modules, loading, error } = useModules()
-  const { user } = useAuth()
+  const { modules, loading, error } = useModules();
+  const { user } = useAuth();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -64,5 +61,5 @@ export default function DuelLanding() {
         </div>
       )}
     </div>
-  )
-}
+  );
+};

@@ -1,16 +1,13 @@
-import { Link } from 'react-router-dom'
-import { LoaderPinwheel, PlayingCards, Lock, CircleAlert } from 'lucide-react'
-import { useModules } from '../hooks/useModules'
-import { useAuth } from '../hooks/useAuth'
+import { Link } from 'react-router-dom';
+import { LoaderPinwheel, PlayingCards, Lock, CircleAlert } from 'lucide-react';
 
-/**
- * Halaman daftar kuis - PUBLIK (boleh dilihat tanpa login).
- * Proteksi ada di `/quiz/:modulId`: saat memulai kuis, RequireAuth
- * mengarahkan ke login lalu kembali ke kuis yang dituju.
- */
+import { useModules } from '../hooks/useModules';
+import { useAuth } from '../hooks/useAuth';
+
+
 export default function QuizLanding() {
-  const { modules, loading, error } = useModules()
-  const { user } = useAuth()
+  const { modules, loading, error } = useModules();
+  const { user } = useAuth();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -64,5 +61,5 @@ export default function QuizLanding() {
         </div>
       )}
     </div>
-  )
-}
+  );
+};

@@ -1,114 +1,108 @@
-import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { User, Mail, Lock, Eye, EyeOff, Loader, CircleCheck, CircleAlert } from 'lucide-react'
-import { useAuth } from '../hooks/useAuth'
-import { useRedirectFrom } from '../lib/navigation'
-import AuthLink from '../components/auth/AuthLink'
-import CharacterPicker from '../components/duel/CharacterPicker'
-import { DEFAULT_CHARACTER_ID } from '../../../shared/constants'
-import type { CharacterId } from '../../../shared/types'
-import { SERVER_URL, requestJson } from '../lib/http'
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { User, Mail, Lock, Eye, EyeOff, Loader, CircleCheck, CircleAlert } from 'lucide-react';
 
-const USERNAME_RE = /^[a-z0-9_]{3,20}$/
-const MIN_PASSWORD = 8
+import { useAuth } from '../hooks/useAuth';
+import { useRedirectFrom } from '../lib/navigation';
+import AuthLink from '../components/auth/AuthLink';
+import CharacterPicker from '../components/duel/CharacterPicker';
+import { DEFAULT_CHARACTER_ID } from '../../../shared/constants';
+import type { CharacterId } from '../../../shared/types';
+import { SERVER_URL, requestJson } from '../lib/http';
+
+
+const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+const MIN_PASSWORD = 8;
 
 interface UsernameCheck {
-  available: boolean
-  suggestions: string[]
-}
+  available: boolean;
+  suggestions: string[];
+};
 
 export default function Daftar() {
-  const navigate = useNavigate()
-  const { signUp, user } = useAuth()
-  const from = useRedirectFrom()
+  const navigate = useNavigate();
+  const { signUp, user } = useAuth();
+  const from = useRedirectFrom();
 
-  // Redirect jika sudah login (di dalam effect, bukan saat render)
   useEffect(() => {
-    if (user) navigate(from, { replace: true })
-  }, [user, navigate, from])
+    if (user) navigate(from, { replace: true });
+  }, [user, navigate, from]);
 
-  const [form, setForm] = useState({ email: '', username: '', password: '' })
-  const [character, setCharacter] = useState<CharacterId>(DEFAULT_CHARACTER_ID)
-  const [showPwd, setShowPwd] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
+  const [form, setForm] = useState({ email: '', username: '', password: '' });
+  const [character, setCharacter] = useState<CharacterId>(DEFAULT_CHARACTER_ID);
+  const [showPwd, setShowPwd] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  // Error spesifik per kolom (BR-14)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  // Status ketersediaan username (debounced)
-  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
-  const usernameTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const latestUsername = useRef('')
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const usernameTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestUsername = useRef('');
 
   useEffect(() => {
     return () => {
-      if (usernameTimer.current) clearTimeout(usernameTimer.current)
-    }
-  }, [])
+      if (usernameTimer.current) clearTimeout(usernameTimer.current);
+    };
+  }, []);
 
   function update(field: string, value: string) {
-    setForm((prev) => ({ ...prev, [field]: value }))
-    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }))
-    if (field === 'username') checkUsername(value)
-  }
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
+    if (field === 'username') checkUsername(value);
+  };
 
   function checkUsername(val: string) {
-    if (usernameTimer.current) clearTimeout(usernameTimer.current)
-    const clean = val.toLowerCase()
-    latestUsername.current = clean
+    if (usernameTimer.current) clearTimeout(usernameTimer.current);
+    const clean = val.toLowerCase();
+    latestUsername.current = clean;
 
     if (!clean || !USERNAME_RE.test(clean)) {
-      setUsernameStatus('idle')
-      return
-    }
+      setUsernameStatus('idle');
+      return;
+    };
 
-    setUsernameStatus('checking')
+    setUsernameStatus('checking');
     usernameTimer.current = setTimeout(async () => {
       try {
-        const url = `${SERVER_URL}/api/auth/check-username?username=${encodeURIComponent(clean)}`
-        const data = await requestJson<UsernameCheck>(url)
-        if (latestUsername.current !== clean) return
-        setUsernameStatus(data.available ? 'available' : 'taken')
+        const url = `${SERVER_URL}/api/auth/check-username?username=${encodeURIComponent(clean)}`;
+        const data = await requestJson<UsernameCheck>(url);
+        if (latestUsername.current !== clean) return;
+        setUsernameStatus(data.available ? 'available' : 'taken');
       } catch {
-        // Gagal cek (offline/timeout) → netral, jangan blokir pendaftaran.
-        if (latestUsername.current !== clean) return
-        setUsernameStatus('idle')
-      }
-    }, 400)
-  }
+        if (latestUsername.current !== clean) return;
+        setUsernameStatus('idle');
+      };
+    }, 400);
+  };
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    setErrors({})
-    setSubmitting(true)
+    e.preventDefault();
+    setErrors({});
+    setSubmitting(true);
 
-    // Validasi klien dulu
-    const errs: Record<string, string> = {}
-    if (!form.email.includes('@')) errs.email = 'Format email tidak valid.'
+    const errs: Record<string, string> = {};
+    if (!form.email.includes('@')) errs.email = 'Format email tidak valid.';
     if (!USERNAME_RE.test(form.username))
-      errs.username = 'Username: 3–20 karakter, huruf a–z, angka, atau garis bawah saja.'
-    if (form.password.length < MIN_PASSWORD) errs.password = `Minimal ${MIN_PASSWORD} karakter.`
+      errs.username = 'Username: 3–20 karakter, huruf a–z, angka, atau garis bawah saja.';
+    if (form.password.length < MIN_PASSWORD) errs.password = `Minimal ${MIN_PASSWORD} karakter.`;
 
     if (Object.keys(errs).length > 0) {
-      setErrors(errs)
-      setSubmitting(false)
-      return
-    }
+      setErrors(errs);
+      setSubmitting(false);
+      return;
+    };
 
-    const result = await signUp(form.email, form.username.toLowerCase(), form.password, character)
+    const result = await signUp(form.email, form.username.toLowerCase(), form.password, character);
     if (result.error) {
-      setErrors({ [result.field ?? 'general']: result.error })
-      setSubmitting(false)
-      return
-    }
-
-    // Sukses: store sudah terisi sesi. Redirect ditangani useEffect di atas
-    // (menghindari navigasi ganda / race dengan RequireAuth).
-  }
+      setErrors({ [result.field ?? 'general']: result.error });
+      setSubmitting(false);
+      return;
+    };
+  };
 
   const inputClass = (field: string) =>
     `w-full rounded-md border bg-bg-raised px-3 py-2.5 text-text placeholder:text-text-muted focus:border-primary focus:outline-none ${
       errors[field] ? 'border-danger' : 'border-border'
-    }`
+    }`;
 
   return (
     <div className="mx-auto flex min-h-[70dvh] items-start justify-center px-4 pt-8 sm:pt-14">
@@ -117,7 +111,6 @@ export default function Daftar() {
         <p className="mb-6 text-sm text-text-muted">Mulai belajar dan bertanding.</p>
 
         <form onSubmit={handleSubmit} noValidate autoComplete="off" className="space-y-4">
-          {/* Email */}
           <div>
             <label htmlFor="email" className="mb-1 block text-sm font-medium text-text-muted">
               Email
@@ -140,8 +133,6 @@ export default function Daftar() {
               </p>
             )}
           </div>
-
-          {/* Username */}
           <div>
             <label htmlFor="username" className="mb-1 block text-sm font-medium text-text-muted">
               Username
@@ -180,8 +171,6 @@ export default function Daftar() {
               </p>
             )}
           </div>
-
-          {/* Password */}
           <div>
             <label htmlFor="password" className="mb-1 block text-sm font-medium text-text-muted">
               Kata Sandi
@@ -212,20 +201,16 @@ export default function Daftar() {
               </p>
             )}
           </div>
-
-          {/* Pilih karakter duel */}
           <div>
             <label className="mb-2 block text-sm font-medium text-text-muted">Pilih Karakter</label>
             <CharacterPicker value={character} onChange={setCharacter} />
             <p className="mt-1.5 text-xs text-text-muted">Karakter ini yang bertarung di arena duel. Bisa diganti kapan saja di Profil.</p>
           </div>
 
-          {/* General error */}
           {errors.general && (
             <div className="rounded-md bg-bg-raised p-3 text-sm text-danger">{errors.general}</div>
           )}
 
-          {/* Submit */}
           <button
             type="submit"
             disabled={submitting}
@@ -243,5 +228,5 @@ export default function Daftar() {
         </p>
       </div>
     </div>
-  )
-}
+  );
+};

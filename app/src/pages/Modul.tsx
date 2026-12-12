@@ -1,9 +1,11 @@
-import { Link } from 'react-router-dom'
-import { BookOpenText, LoaderPinwheel, CircleAlert } from 'lucide-react'
-import { useModules } from '../hooks/useModules'
+import { Link } from 'react-router-dom';
+import { BookOpenText, LoaderPinwheel, CircleAlert } from 'lucide-react';
+
+import { useModules } from '../hooks/useModules';
+
 
 function ModulInner() {
-  const { modules, loading, error } = useModules()
+  const { modules, loading, error } = useModules();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -39,9 +41,9 @@ function ModulInner() {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
 export default function Modul() {
-  return <ModulInner />
-}
+  return <ModulInner />;
+};

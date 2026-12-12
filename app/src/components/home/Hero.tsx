@@ -1,15 +1,15 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Swords } from 'lucide-react'
-import { useAuth } from '../../hooks/useAuth'
-import AuthLink from '../auth/AuthLink'
+import { Link } from 'react-router-dom';
+import { ArrowRight, BookOpen, Swords } from 'lucide-react';
 
-/** Hero beranda: penjelasan singkat CoderCombat + CTA utama. */
+import { useAuth } from '../../hooks/useAuth';
+import AuthLink from '../auth/AuthLink';
+
+
 export default function Hero() {
-  const { user } = useAuth()
+  const { user } = useAuth();
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-bg-surface px-5 py-12 sm:px-10 sm:py-16">
-      {/* Latar grid pixel (subtema arena) */}
       <div className="pixel-grid pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden="true" />
 
       <div className="relative mx-auto max-w-2xl text-center">
@@ -60,5 +60,5 @@ export default function Hero() {
         )}
       </div>
     </section>
-  )
-}
+  );
+};
