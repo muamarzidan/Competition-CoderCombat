@@ -29,3 +29,8 @@ Thumbs.db
 # Cache
 .vite/
 coverage/
+
+# Local planning & notes (excluded from GitHub showcase)
+BRD.md
+CONTEXT-COMPETITION.md
+NOTE.md

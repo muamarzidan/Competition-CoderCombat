@@ -20,6 +20,7 @@ import type {
 
 } from '../../../shared/types.js'
 import { DUEL, BOT_PROFILES } from './constants.js'
+import { CONTENT_DIR } from '../lib/contentDir.js'
 
 
 export interface Player {
@@ -72,8 +73,7 @@ export class Duel {
   }
 
   async loadQuestions(): Promise<void> {
-    const contentDir = process.env.CONTENT_DIR || join(process.cwd(), '..', 'content')
-    const raw = await readFile(join(contentDir, `${this.modulId}.json`), 'utf-8')
+    const raw = await readFile(join(CONTENT_DIR, `${this.modulId}.json`), 'utf-8')
     const data: ModuleContent = JSON.parse(raw)
     this.questions = shuffle(data.questions).slice(0, DUEL.QUESTIONS_PER_DUEL)
     if (this.questions.length === 0) {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { User, Mail, Lock, Eye, EyeOff, Loader, CircleCheck, CircleAlert } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -36,6 +36,14 @@ export default function Daftar() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   // Status ketersediaan username (debounced)
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
+  const usernameTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const latestUsername = useRef('')
+
+  useEffect(() => {
+    return () => {
+      if (usernameTimer.current) clearTimeout(usernameTimer.current)
+    }
+  }, [])
 
   function update(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -43,19 +51,26 @@ export default function Daftar() {
     if (field === 'username') checkUsername(value)
   }
 
-  let usernameTimer: ReturnType<typeof setTimeout>
-  async function checkUsername(val: string) {
-    clearTimeout(usernameTimer)
-    if (!val || !USERNAME_RE.test(val)) return
+  function checkUsername(val: string) {
+    if (usernameTimer.current) clearTimeout(usernameTimer.current)
+    const clean = val.toLowerCase()
+    latestUsername.current = clean
+
+    if (!clean || !USERNAME_RE.test(clean)) {
+      setUsernameStatus('idle')
+      return
+    }
 
     setUsernameStatus('checking')
-    usernameTimer = setTimeout(async () => {
+    usernameTimer.current = setTimeout(async () => {
       try {
-        const url = `${SERVER_URL}/api/auth/check-username?username=${encodeURIComponent(val.toLowerCase())}`
+        const url = `${SERVER_URL}/api/auth/check-username?username=${encodeURIComponent(clean)}`
         const data = await requestJson<UsernameCheck>(url)
+        if (latestUsername.current !== clean) return
         setUsernameStatus(data.available ? 'available' : 'taken')
       } catch {
         // Gagal cek (offline/timeout) → netral, jangan blokir pendaftaran.
+        if (latestUsername.current !== clean) return
         setUsernameStatus('idle')
       }
     }, 400)

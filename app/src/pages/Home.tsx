@@ -20,7 +20,7 @@ const FEATURES = [
   {
     icon: Swords,
     title: 'Duel 1vs1 Real-time',
-    desc: 'Tantang pemain lain secara langsung. Jawaban tepat menekan HP lawan.',
+    desc: 'Tantang pemain lain secara langsung. Pertahankan HP dengan jawaban tepat dan cepat.',
   },
   {
     icon: Trophy,

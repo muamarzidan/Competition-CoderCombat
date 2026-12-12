@@ -18,7 +18,7 @@ export default function RootLayout() {
         <Outlet />
       </main>
       <footer className="border-t border-border py-4 text-center text-sm text-text-muted">
-        CoderCombat - Web Development INSYFEST 2026
+        CoderCombat — Platform Belajar &amp; Duel Kuis Coding 1vs1
       </footer>
     </div>
   )

@@ -16,15 +16,15 @@ const TONE_BAR: Record<Fighter['tone'], string> = {
   danger: 'bg-danger',
 }
 
-/** Ilustrasi mekanik duel: jawab benar → HP lawan turun. */
+/** Ilustrasi mekanik duel: salah/telat jawab → -20 HP; seri → total waktu tercepat menang. */
 export default function DuelDemo() {
   return (
     <section className="mt-16">
       <div className="mb-8 text-center">
         <h2 className="font-display mb-2 text-2xl tracking-wide sm:text-3xl">Cara Menang Duel</h2>
         <p className="text-sm text-text-muted">
-          Tiap soal punya <span className="text-text">timer</span>. Jawaban benar &amp; cepat, dapat
-          mengurangi HP lawan. HP habis = kalah.
+          Tiap soal punya <span className="text-text">timer 15 detik</span>. Salah atau telat menjawab mengurangi{' '}
+          <span className="text-danger">20 HP</span>. HP habis = kalah.
         </p>
       </div>
 
@@ -50,8 +50,8 @@ export default function DuelDemo() {
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 rounded-lg border border-border bg-bg-raised px-4 py-3">
           <p className="flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
-            Jawab benar <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />{' '}
-            <span className="text-danger">−20 HP</span> lawan. Jawab salah <ArrowRight size={14} strokeWidth={2} aria-hidden="true" /> kamu yang kena.
+            Salah / telat jawab <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />{' '}
+            <span className="text-danger">−20 HP</span>. Jika HP seri <ArrowRight size={14} strokeWidth={2} aria-hidden="true" /> waktu jawab tercepat menang.
           </p>
         </div>
       </div>

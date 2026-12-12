@@ -15,7 +15,7 @@ export default function Hero() {
       <div className="relative mx-auto max-w-2xl text-center">
         <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-bg-raised px-3 py-1 text-xs text-text-muted">
           <Swords size={13} strokeWidth={2} className="text-accent" />
-          Web Development INSYFEST 2026
+          Web &amp; Tech Quiz Arena • Real-Time 1vs1
         </span>
 
         <h1 className="font-display mb-4 text-4xl font-bold tracking-wide sm:text-6xl">
@@ -29,8 +29,7 @@ export default function Hero() {
         </p>
         <p className="mx-auto mb-8 flex max-w-xl flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm leading-relaxed text-text-muted sm:text-base">
           Baca materi <ArrowRight size={15} strokeWidth={2} aria-hidden="true" /> uji pemahaman lewat kuis{' '}
-          <ArrowRight size={15} strokeWidth={2} aria-hidden="true" /> tantang pemain lain. Jawab lebih cepat dari lawan,
-          kikis HP-nya sampai habis.
+          <ArrowRight size={15} strokeWidth={2} aria-hidden="true" /> tantang pemain lain. Jawab dengan tepat untuk menjaga HP-mu — jika seri, yang lebih cepat menang.
         </p>
 
         {user ? (

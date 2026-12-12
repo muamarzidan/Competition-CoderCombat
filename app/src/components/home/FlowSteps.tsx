@@ -12,7 +12,7 @@ const STEPS: Step[] = [
   {
     no: '01',
     title: 'Belajar',
-    desc: 'Buka modul dan pelajari materinya - dari tag HTML, CSS, sampai JavaScript.',
+    desc: 'Buka modul dan pelajari materinya - dari Web, Algoritma, Flutter, hingga AI.',
     icon: BookOpen,
     accent: 'text-info',
   },
@@ -26,7 +26,7 @@ const STEPS: Step[] = [
   {
     no: '03',
     title: 'Duel',
-    desc: 'Masuk arena dan bertanding dengan pemain lain. Jawaban benar menekan HP lawan.',
+    desc: 'Masuk arena dan bertanding 1vs1. Pertahankan HP dengan jawaban tepat dan cepat.',
     icon: Swords,
     accent: 'text-primary',
   },
